@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #021b18;
+  --color-night: #001b18;
+  --color-teal: #314e52;
+  --color-gold: #b68c5a;
+  --color-gold-deep: #8c6636;
+  --color-cream: #fff5f0;
+  --color-mist: #f4f4f4;
+  --color-body: #5f6968;
+  --font-display: "Playfair Display Variable", Georgia, serif;
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --animate-spin-slow: spin 22s linear infinite;
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-ring: ring 2.4s ease-out infinite;
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes float { 50% { transform: translateY(-14px); } }
+  @keyframes ring {
+    from { transform: scale(1); opacity: 0.7; }
+    to { transform: scale(1.7); opacity: 0; }
+  }
+}
+
+@layer base {
+  /* Above 1920px everything sized in rem grows with the screen, up to 2x */
+  html { font-size: clamp(100%, 0.83333vw, 200%); scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { @apply bg-white font-sans text-base text-body antialiased; overflow-x: clip; }
+  h1, h2, h3 { @apply font-display font-semibold text-ink text-balance; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+  ::selection { background: var(--color-gold); color: white; }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-[86.5rem] px-5 sm:px-8; }
+@utility section { padding-block: clamp(4rem, 8vw, 7.5rem); }
+@utility title { @apply text-[clamp(1.9rem,3.6vw,3.4rem)] leading-[1.18]; }
+@utility eyebrow { @apply font-display text-lg font-medium text-gold-deep; }
+@utility edge { box-shadow: inset 0 -4px 0 var(--color-gold); }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* Native dialogs: animate both opening and closing */
+dialog {
+  opacity: 0;
+  transform: var(--from, translateY(24px) scale(0.97));
+  transition: opacity 0.35s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+}
+dialog[open] { opacity: 1; transform: none; }
+@starting-style {
+  dialog[open] { opacity: 0; transform: var(--from, translateY(24px) scale(0.97)); }
+}
+dialog::backdrop {
+  background: rgb(0 27 24 / 0.72);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.35s, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+}
+dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open]::backdrop { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after, ::backdrop {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
